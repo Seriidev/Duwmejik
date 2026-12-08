@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
-export type AdminRight = 'orders' | 'pickup' | 'files' | 'products' | 'designers'
+export type AdminRight = 'orders' | 'pickup' | 'files' | 'products' | 'designers' | 'layout'
 
 export const ADMIN_RIGHTS: { id: AdminRight; label: string }[] = [
   { id: 'orders', label: 'Заказы' },
@@ -9,6 +9,7 @@ export const ADMIN_RIGHTS: { id: AdminRight; label: string }[] = [
   { id: 'files', label: 'Передача файлов' },
   { id: 'products', label: 'Шаблоны' },
   { id: 'designers', label: 'Дизайнеры' },
+  { id: 'layout', label: 'Раскладка' },
 ]
 
 export const SUPER_ONLY: { id: string; label: string }[] = [
@@ -26,6 +27,7 @@ const open: Record<AdminRight, boolean> = {
   files: true,
   products: true,
   designers: true,
+  layout: true,
 }
 
 interface AdminRightsState {
@@ -39,6 +41,16 @@ export const useAdminRightsStore = create<AdminRightsState>()(
       admin: open,
       toggle: (id) => set({ admin: { ...get().admin, [id]: !get().admin[id] } }),
     }),
-    { name: 'duwmejik-admin-rights' },
+    {
+      name: 'duwmejik-admin-rights',
+      merge: (persisted, current) => {
+        const saved = persisted as Partial<AdminRightsState> | undefined
+        return {
+          ...current,
+          ...saved,
+          admin: { ...open, ...saved?.admin },
+        }
+      },
+    },
   ),
 )

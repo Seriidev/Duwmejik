@@ -7,6 +7,7 @@ import {
   Copy,
   FolderOpen,
   LayoutDashboard,
+  LayoutGrid,
   LayoutTemplate,
   LogOut,
   Menu,
@@ -29,6 +30,7 @@ import { DesignersDesk } from '@/features/admin/DesignersDesk'
 import { TemplatesDesk } from '@/features/admin/TemplatesDesk'
 import { PricesPanel } from '@/features/admin/PricesPanel'
 import { ReportsPanel } from '@/features/admin/ReportsPanel'
+import { SheetFitPanel } from '@/features/admin/SheetFitPanel'
 import { ProductForm } from '@/features/catalog/ProductForm'
 import { SERVICES } from '@/features/orders/pricing'
 import { isStaff } from '@/lib/authHref'
@@ -42,7 +44,7 @@ import { useCatalogStore } from '@/store/useCatalogStore'
 import { useNoticeStore, verdictMessage, type NoticeVerdict } from '@/store/useNoticeStore'
 import type { CustomOrder, OrderStatus, Product, ProductStatus, Role } from '@/types'
 
-type TabId = 'summary' | 'orders' | 'pickup' | 'files' | 'products' | 'designers' | 'prices' | 'reports' | 'users'
+type TabId = 'summary' | 'orders' | 'pickup' | 'files' | 'products' | 'designers' | 'layout' | 'prices' | 'reports' | 'users'
 
 const TAB_LABEL: Record<TabId, string> = {
   summary: 'Сводка',
@@ -51,12 +53,13 @@ const TAB_LABEL: Record<TabId, string> = {
   files: 'Файлы',
   products: 'Шаблоны',
   designers: 'Дизайнеры',
+  layout: 'Раскладка',
   prices: 'Категории и цены',
   reports: 'Отчёты',
   users: 'Пользователи',
 }
 
-const ADMIN_TABS: TabId[] = ['summary', 'orders', 'pickup', 'files', 'products', 'designers']
+const ADMIN_TABS: TabId[] = ['summary', 'orders', 'pickup', 'files', 'products', 'designers', 'layout']
 
 const TABS_FOR: Partial<Record<Role, TabId[]>> = {
   admin: ADMIN_TABS,
@@ -70,6 +73,7 @@ const TAB_ICON: Record<TabId, LucideIcon> = {
   files: FolderOpen,
   products: LayoutTemplate,
   designers: Palette,
+  layout: LayoutGrid,
   prices: Tags,
   reports: BarChart3,
   users: Users,
@@ -218,7 +222,7 @@ export function AdminPage({ seat }: { seat?: 'u-admin' | 'u-workshop' }) {
         </header>
 
         <div className="px-4 pb-12 pt-2 sm:px-8 lg:pt-8">
-          {activeTab !== 'summary' && activeTab !== 'orders' && activeTab !== 'pickup' && activeTab !== 'files' && activeTab !== 'products' && activeTab !== 'designers' && (
+          {activeTab !== 'summary' && activeTab !== 'orders' && activeTab !== 'pickup' && activeTab !== 'files' && activeTab !== 'products' && activeTab !== 'designers' && activeTab !== 'layout' && (
             <h1 className="text-[26px] font-semibold tracking-tight">{TAB_LABEL[activeTab]}</h1>
           )}
           {activeTab === 'summary' && (
@@ -264,6 +268,8 @@ export function AdminPage({ seat }: { seat?: 'u-admin' | 'u-workshop' }) {
       {activeTab === 'orders' && <OrdersBoard orders={orders} onOpen={setOpenedOrderId} />}
 
       {activeTab === 'designers' && <DesignersDesk users={users} products={products} categories={categories} onReview={reviewApplication} />}
+
+      {activeTab === 'layout' && <SheetFitPanel />}
 
       {activeTab === 'users' && (
         <div className="mt-6 grid gap-3">
